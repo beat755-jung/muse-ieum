@@ -52,6 +52,7 @@ const BROWSERS = [
     fs.writeFileSync(out, Buffer.from(info.pdf, 'base64'));
     const dbgDir = path.join(path.dirname(out), 'debug');
     fs.mkdirSync(dbgDir, { recursive: true });
+    fs.readdirSync(dbgDir).filter(f => /^(page\d+\.jpg|ocr\d+\.png)$/.test(f)).forEach(f => fs.unlinkSync(path.join(dbgDir, f)));
     info.pages.forEach((u, i) => fs.writeFileSync(path.join(dbgDir, `page${i + 1}.jpg`), Buffer.from(u.split(',')[1], 'base64')));
     await page.screenshot({ path: path.join(dbgDir, 'app.png'), fullPage: true });
     fs.writeFileSync(path.join(dbgDir, 'analysis.json'), JSON.stringify({ order: info.order, warnings: info.warnings, debug: info.debug }, null, 1));
