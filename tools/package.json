@@ -1,0 +1,21 @@
+{
+  "name": "muse-ieum-tools",
+  "version": "1.0.0",
+  "description": "뮤즈 이음 PC 도구",
+  "scripts": {
+    "serve": "node serve.js 8080",
+    "build-score": "node build-score.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@tesseract.js-data/eng": "^1.0.0",
+    "jspdf": "^4.2.1",
+    "puppeteer-core": "^26.3.0",
+    "tesseract.js": "^7.0.0",
+    "tesseract.js-core": "^7.0.0"
+  },
+  "private": true
+}

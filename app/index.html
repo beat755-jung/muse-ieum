@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>뮤즈 이음 · 악보 조각 잇기</title>
+  <meta name="description" content="조각난 악보 이미지를 순서대로 이어 A4 악보로 만듭니다.">
+  <meta name="theme-color" content="#1f1d2b">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="뮤즈 이음">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="top">
+    <img src="assets/muse_logo.png" alt="뮤즈피아노" class="top-logo">
+    <div>
+      <h1>뮤즈 이음</h1>
+      <p>악보 조각을 순서대로 이어 A4 악보로</p>
+    </div>
+  </header>
+
+  <main>
+    <div id="installHint" class="hint" hidden></div>
+
+    <section class="card">
+      <h2><span class="step">1</span> 악보 조각 추가</h2>
+      <label class="drop" id="drop">
+        <input type="file" id="fileInput" accept="image/*" multiple>
+        <span class="drop-main">사진 / 캡처 이미지 선택</span>
+        <span class="drop-sub">2~50장 · 순서는 섞여 있어도 됩니다</span>
+      </label>
+      <div class="file-bar" id="fileBar" hidden>
+        <span id="fileCount"></span>
+        <button type="button" class="link" id="clearBtn">모두 지우기</button>
+      </div>
+      <div class="thumbs" id="thumbs"></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">2</span> 설정</h2>
+      <label class="field">
+        <span>악보 제목 (파일 이름)</span>
+        <input type="text" id="titleInput" placeholder="예: Toccata in A minor">
+      </label>
+      <div class="row">
+        <label class="field">
+          <span>악보 크기</span>
+          <select id="sizeSelect">
+            <option value="1">크게 (용지 폭에 맞춤)</option>
+            <option value="0.9">보통</option>
+            <option value="0.8">작게</option>
+            <option value="0.7">아주 작게</option>
+          </select>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="logoCheck" checked>
+          <span>뮤즈피아노 로고</span>
+        </label>
+      </div>
+      <button type="button" class="primary" id="buildBtn" disabled>악보 만들기</button>
+      <div class="progress" id="progress" hidden>
+        <div class="bar"><div id="progressFill"></div></div>
+        <span id="progressText"></span>
+      </div>
+    </section>
+
+    <section class="card" id="resultCard" hidden>
+      <h2><span class="step">3</span> 결과</h2>
+      <p class="summary" id="summary"></p>
+      <ul class="warnings" id="warnings"></ul>
+      <div class="actions">
+        <button type="button" class="primary" id="pdfBtn">PDF 저장 / 공유</button>
+        <button type="button" id="printBtn">인쇄</button>
+      </div>
+      <div class="pages" id="pages"></div>
+
+      <details class="order" id="orderBox">
+        <summary>순서 확인 / 직접 고치기</summary>
+        <p class="muted">자동으로 정한 순서입니다. 틀린 곳이 있으면 ▲▼ 로 옮기거나 ✕ 로 뺄 수 있습니다.</p>
+        <ol class="sys-list" id="sysList"></ol>
+        <button type="button" class="link" id="resetOrderBtn">자동 순서로 되돌리기</button>
+      </details>
+    </section>
+
+    <p class="foot">모든 처리는 이 기기 안에서만 이루어지며 이미지는 어디에도 전송되지 않습니다.</p>
+  </main>
+
+  <div id="printArea"></div>
+
+  <script src="vendor/tesseract.min.js"></script>
+  <script src="vendor/jspdf.umd.min.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/ocr.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

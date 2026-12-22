@@ -1,0 +1,13 @@
+# 의존성
+tools/node_modules/
+
+# 만든 결과물 / 확인용 이미지
+output/
+
+# 원본 악보 조각 (저작권 있는 악보 — 저장소에 올리지 않음)
+Toccata_in_a_minor/
+*.jpg
+!app/**/*.jpg
+
+# 테스트 브라우저 로그 등
+NVIDIA Corporation/
