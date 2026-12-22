@@ -59,7 +59,8 @@ input[type=text], select {
 }
 .row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
 .check { display: flex; align-items: center; gap: 8px; margin-bottom: 22px; font-size: 15px; }
-.check input { width: 20px; height: 20px; }
+.check input { width: 20px; height: 20px; flex: none; }
+.check.kids { margin: -6px 0 16px; }
 button {
   font: inherit; font-size: 16px; border-radius: 10px; padding: 12px 16px; cursor: pointer;
   border: 1px solid var(--line); background: #fff; color: var(--ink);

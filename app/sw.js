@@ -1,5 +1,5 @@
 /* 뮤즈 이음 – 오프라인 캐시 */
-const VERSION = 'muse-ieum-v2';
+const VERSION = 'muse-ieum-v3';
 const SHELL = [
   './',
   'index.html',
@@ -7,6 +7,7 @@ const SHELL = [
   'js/app.js',
   'js/engine.js',
   'js/layout.js',
+  'js/kids.js',
   'js/ocr.js',
   'assets/muse_logo.png',
   'manifest.webmanifest',

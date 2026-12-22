@@ -101,7 +101,14 @@
 
   function activeSystems() {
     const byId = new Map(state.result.systems.map(s => [s.id, s]));
-    return state.order.filter(id => !state.off.has(id)).map(id => byId.get(id));
+    const list = state.order.filter(id => !state.off.has(id)).map(id => byId.get(id));
+    if (!$('kidsCheck').checked) return list;
+    // 초등학생용: 음표 머리를 키우고 진하게 한 그림으로 바꿔 끼움 (한 번 만들면 보관)
+    return list.map(s => {
+      if (s.placeholder) return s;
+      if (!s.kidsCanvas) s.kidsCanvas = ScoreKids.enhance(s.canvas, s.sp).canvas;
+      return { ...s, canvas: s.kidsCanvas };
+    });
   }
 
   async function rerender() {
@@ -195,11 +202,12 @@
   });
   $('sizeSelect').addEventListener('change', rerender);
   $('logoCheck').addEventListener('change', rerender);
+  $('kidsCheck').addEventListener('change', rerender);
 
   // ------------------------------------------------------------ 저장/인쇄
   function fileTitle() {
     const t = ($('titleInput').value || '').trim() || '악보';
-    return t.replace(/[\\/:*?"<>|]+/g, '_');
+    return t.replace(/[\\/:*?"<>|]+/g, '_') + ($('kidsCheck').checked ? '_e' : '');
   }
 
   function makePdfBlob() {
@@ -253,4 +261,5 @@
   }
 
   window.__museAddFiles = addFiles;
+  window.__museRerender = rerender;
 })();

@@ -29,12 +29,18 @@
 
 그 밖의 색 표시는 색만 빠지고, 그 아래의 검은 음표는 남습니다.
 
+## 초등학생용 악보 (`제목_e.pdf`)
+
+앱의 "초등학생용" 옵션을 켜거나 PC에서 `--e`를 붙이면, 속이 찬 음표 머리만 찾아 약 18% 키우고 완전한 검정으로 덧칠합니다.
+기둥·빔·운지·기호·음자리표·쉼표는 그대로이며, 원래 그림은 지우지 않고 위에 덧그리기만 합니다. 파일 이름 끝에 `_e`가 붙고 일반 PDF는 그대로 둡니다.
+
 ## PC에서 바로 PDF 만들기
 
 ```
 cd tools
 npm install
 node build-score.js ..\Toccata_in_a_minor ..\output\Toccata_in_a_minor.pdf "Toccata in A minor"
+node build-score.js ..\Toccata_in_a_minor --e      # 초등학생용만 → output\Toccata_in_a_minor_e.pdf
 ```
 
 ## 폰·태블릿에 설치하기
