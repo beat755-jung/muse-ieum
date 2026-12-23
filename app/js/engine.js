@@ -834,7 +834,12 @@
       }
     }
     ctx.putImageData(id, 0, 0);
-    return { canvas: c, staffLeftX: S.staffLeft - x0, coreTopY: S.coreTop - y0 };
+    // 오선 위치(잘라낸 그림 기준) – 초등학생용에서 오선을 진하게 다시 그을 때 사용
+    const staves = S.staves.map(st => ({
+      lines: st.lines.map(ly => ly - y0), sp: st.sp,
+      left: Math.max(0, st.left - x0), right: Math.min(w - 1, st.right - x0),
+    }));
+    return { canvas: c, staffLeftX: S.staffLeft - x0, coreTopY: S.coreTop - y0, staves };
   }
 
   function thumbnail(canvas, maxW = 420) {
@@ -1140,6 +1145,7 @@
         canvas: crop.canvas,
         thumb: thumbnail(crop.canvas),
         staffLeftX: crop.staffLeftX,
+        staves: crop.staves,
         sp: U.rep.sp,
         number: U.keySource === 'title' ? 1 : U.number,
         keySource: U.keySource || null,

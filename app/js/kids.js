@@ -1,6 +1,6 @@
 'use strict';
 /*
- * 뮤즈 이음 – 초등학생용 악보: 속이 찬 음표 머리(notehead)를 조금 키우고 완전한 검정으로
+ * 뮤즈 이음 – 초등학생용 악보: 오선을 검고 또렷하게, 속이 찬 음표 머리(notehead)를 조금 키우고 완전한 검정으로
  *
  * 방법: 잉크를 오선 간격(sp)의 약 0.3배만큼 깎아 내면(거리 변환) 가는 선(오선, 기둥, 꼬리,
  * 숫자, 기호)은 사라지고 두꺼운 타원(음표 머리)의 속만 남는다. 남은 덩어리 자리에 원래
@@ -159,13 +159,72 @@
     return heads;
   }
 
-  /** 음표 머리를 키우고 진하게 한 새 canvas */
-  function enhance(canvas, sp) {
+  /**
+   * 오선을 완전한 검정, 일정한 두께로 다시 긋기.
+   * 원본 오선은 조각마다 연하거나 가늘어서 A4로 줄이면 흐려지는 곳이 생긴다.
+   * 엔진이 찾은 오선 위치를 따라가며(조금 기울거나 휜 줄도 따라감) 한 칸씩 검게 칠한다.
+   */
+  function darkenStaffLines(ctx, w, h, staves) {
+    if (!staves || !staves.length) return 0;
+    const id = ctx.getImageData(0, 0, w, h), d = id.data;
+    const gray = (x, y) => d[(y * w + x) * 4];
+    let n = 0;
+    for (const st of staves) {
+      const sp = st.sp;
+      const T = Math.max(2, Math.round(0.13 * sp));   // 최소 두께(px)
+      const R = Math.max(2, Math.round(0.2 * sp));    // 위아래로 찾아보는 범위
+      for (const ly of st.lines) {
+        let yc = ly;
+        const paint = x => {
+          // 지금 위치 근처에서 가장 진한 가로 띠의 중심을 찾아 따라감
+          let sum = 0, wsum = 0;
+          for (let y = Math.round(yc) - R; y <= Math.round(yc) + R; y++) {
+            if (y < 0 || y >= h) continue;
+            const ink = 255 - gray(x, y);
+            if (ink > 60) { sum += y * ink; wsum += ink; }
+          }
+          // 음표·기둥에 걸린 곳(위아래로 넓게 검은 곳)에서는 위치를 옮기지 않음
+          if (wsum > 0 && wsum < 255 * (T + 3)) yc += (sum / wsum - yc) * 0.3;
+          if (Math.abs(yc - ly) > R) yc = ly + Math.sign(yc - ly) * R;
+          // 기존 잉크 두께와 최소 두께 중 큰 쪽으로 검게 칠함
+          let y0 = Math.round(yc - T / 2), y1 = y0 + T - 1;
+          while (y0 - 1 >= 0 && yc - (y0 - 1) <= T && gray(x, y0 - 1) < 200) y0--;
+          while (y1 + 1 < h && (y1 + 1) - yc <= T && gray(x, y1 + 1) < 200) y1++;
+          for (let y = Math.max(0, y0); y <= Math.min(h - 1, y1); y++) {
+            const p = (y * w + x) * 4;
+            d[p] = d[p + 1] = d[p + 2] = 0;
+          }
+        };
+        // 가운데에서 시작해 양쪽으로 (출발점이 음표에 걸릴 가능성을 줄임)
+        const mid = Math.round((st.left + st.right) / 2);
+        for (let x = mid; x <= st.right; x++) paint(x);
+        yc = ly;
+        for (let x = mid - 1; x >= st.left; x--) paint(x);
+        n++;
+      }
+    }
+    ctx.putImageData(id, 0, 0);
+    return n;
+  }
+
+  /** 오선만 진하게 다시 그은 새 canvas (일반 악보용) */
+  function boldStaff(canvas, staves) {
+    const out = document.createElement('canvas');
+    out.width = canvas.width; out.height = canvas.height;
+    const ctx = out.getContext('2d');
+    ctx.drawImage(canvas, 0, 0);
+    darkenStaffLines(ctx, out.width, out.height, staves);
+    return out;
+  }
+
+  /** 오선을 진하게, 음표 머리를 키우고 진하게 한 새 canvas */
+  function enhance(canvas, sp, staves) {
     const heads = findNoteheads(canvas, sp);
     const out = document.createElement('canvas');
     out.width = canvas.width; out.height = canvas.height;
     const ctx = out.getContext('2d');
     ctx.drawImage(canvas, 0, 0);
+    darkenStaffLines(ctx, out.width, out.height, staves);
     // 표준 음표 머리(가로 반지름 ≈ 0.62sp, 세로 ≈ 0.47sp)를 배율만큼 키움
     const a = 0.62 * sp * SCALE, b = 0.47 * sp * SCALE;
     ctx.fillStyle = '#000';
@@ -177,5 +236,5 @@
     return { canvas: out, count: heads.length };
   }
 
-  global.ScoreKids = { enhance, findNoteheads };
+  global.ScoreKids = { enhance, boldStaff, findNoteheads, darkenStaffLines };
 })(window);

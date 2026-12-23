@@ -11,7 +11,7 @@
 4. **줄 정보**: 줄마다 띠 구분, 제목 유무, 마디 수, 비교용 지도를 만들고, 마디 번호를 OCR(`ocr.js`)로 읽습니다.
 5. **정렬**: 같은 줄을 여러 번 찍은 조각을 하나로 묶고, 마디 번호 → 제목 → 앞뒤 조각 → 빠진 구간 순서로 위치를 정합니다. 빠진 마디는 경고와 함께 빈칸으로 둡니다.
 6. **정리**: 옆 줄에서 넘어온 사본만 지우고 줄 이미지를 잘라냅니다. 음표·기호는 지우지 않습니다.
-7. **배치·출력** (`layout.js`): A4에 배치하고 로고를 넣습니다. 초등학생용이면 `kids.js`가 음표 머리를 키웁니다. 그다음 PDF로 저장·공유하거나 인쇄합니다.
+7. **배치·출력** (`layout.js`): A4에 배치하고 로고를 넣습니다. `kids.js`가 오선을 검고 또렷하게 다시 긋고, 초등학생용이면 음표 머리도 키웁니다. 그다음 PDF로 저장·공유하거나 인쇄합니다.
 
 ## 플로우차트
 
@@ -153,14 +153,15 @@ flowchart TD
     subgraph S7["8. 화면 표시와 A4 배치 — app.js rerender"]
         H0["사용할 줄 목록<br/>app.js activeSystems"]
         H1{"초등학생용 체크?"}
-        H2["음표 머리 키우고 진하게<br/>kids.js enhance → findNoteheads"]
+        H2["오선 진하게 + 음표 머리 키우고 진하게<br/>kids.js enhance → darkenStaffLines, findNoteheads"]
+        H2b["오선만 진하게<br/>kids.js boldStaff → darkenStaffLines"]
         H3["쪽 나누기·크기 맞춤<br/>layout.js renderPages → paginate"]
         H4["A4 그리기, 로고·쪽 번호<br/>layout.js draw"]
         H5["미리보기·경고·순서 목록<br/>app.js renderList"]
         H6{"순서 수정 / 옵션 변경?<br/>move, sizeSelect, logoCheck, kidsCheck"}
         H0 --> H1
         H1 -->|예| H2 --> H3
-        H1 -->|아니오| H3
+        H1 -->|아니오| H2b --> H3
         H3 --> H4 --> H5 --> H6
         H6 -->|예| H0
     end
@@ -192,7 +193,7 @@ flowchart TD
 | `app/js/app.js` | 화면 동작, 흐름 제어 | `addFiles`, `build`, `rerender`, `activeSystems`, `renderList`, `makePdfBlob` |
 | `app/js/engine.js` | 조각 분석, 정렬, 정리 | `analyze`, `findStaves`, `groupSystems`, `measureNumberCrop`, `systemSimilarity`, `removeEchoes`, `cropSystem`, `makePlaceholder` |
 | `app/js/ocr.js` | 마디 번호 숫자 인식 | `getWorker`, `readDigits`, `warmup` |
-| `app/js/kids.js` | 초등학생용 음표 머리 강조 | `enhance`, `findNoteheads` |
+| `app/js/kids.js` | 오선 진하게 긋기, 초등학생용 음표 머리 강조 | `boldStaff`, `darkenStaffLines`, `enhance`, `findNoteheads` |
 | `app/js/layout.js` | A4 배치, PDF | `renderPages`, `paginate`, `draw`, `makePdf` |
 | `app/sw.js` | 오프라인 캐시 | `install`, `activate`, `fetch` 이벤트 |
 | `tools/build-score.js` | PC에서 폴더 → PDF (`--e`는 초등학생용) | 헤드리스 Chrome으로 앱 실행 |

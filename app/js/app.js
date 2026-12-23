@@ -102,11 +102,15 @@
   function activeSystems() {
     const byId = new Map(state.result.systems.map(s => [s.id, s]));
     const list = state.order.filter(id => !state.off.has(id)).map(id => byId.get(id));
-    if (!$('kidsCheck').checked) return list;
-    // 초등학생용: 음표 머리를 키우고 진하게 한 그림으로 바꿔 끼움 (한 번 만들면 보관)
+    const kids = $('kidsCheck').checked;
+    // 오선은 언제나 검고 또렷하게 다시 긋고, 초등학생용이면 음표 머리도 키우고 진하게 (한 번 만들면 보관)
     return list.map(s => {
       if (s.placeholder) return s;
-      if (!s.kidsCanvas) s.kidsCanvas = ScoreKids.enhance(s.canvas, s.sp).canvas;
+      if (!kids) {
+        if (!s.boldCanvas) s.boldCanvas = ScoreKids.boldStaff(s.canvas, s.staves);
+        return { ...s, canvas: s.boldCanvas };
+      }
+      if (!s.kidsCanvas) s.kidsCanvas = ScoreKids.enhance(s.canvas, s.sp, s.staves).canvas;
       return { ...s, canvas: s.kidsCanvas };
     });
   }

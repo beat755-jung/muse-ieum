@@ -1,5 +1,5 @@
 /* 뮤즈 이음 – 오프라인 캐시 */
-const VERSION = 'muse-ieum-v3';
+const VERSION = 'muse-ieum-v5';
 const SHELL = [
   './',
   'index.html',
